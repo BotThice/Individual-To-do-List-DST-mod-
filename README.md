@@ -1,19 +1,19 @@
-# Client To-do v2
+# Individual To-do List
 
 A personal to-do list for Don't Starve Together. It runs only on your client, so each player keeps their own list and the server does not need the mod.
 
 ## Installation
 
-Copy the `todo-client-v2` folder into your game's `mods` folder, then enable **Client To-do v2** in the Mods screen.
+Copy the folder into your game's `mods` folder, then enable "Individual To-do List" in the Mods screen.
 
 ## Usage
 
-- **Toggle key** (default **L**) shows or hides the window. It does nothing while you are typing or while another screen, such as chat or the console, is open.
-- **Add an item:** click the input field at the top and type. Press **Enter** or click **Add**.
-- **Tick an item:** click the `[ ]` box. Click it again to untick.
-- **Delete an item:** click the **x** button.
-- **Move the window:** drag the header with the title.
-- **Change pages:** use the arrows at the bottom. The number between them shows the current page.
+- Toggle key (default L) shows or hides the window. It does nothing while you are typing or while another screen, such as chat or the console, is open.
+- Add an item: click the input field at the top and type. Press Enter or click Add.
+- Tick an item: click the `[ ]` box. Click it again to untick.
+- Delete an item: click the x button.
+- Move the window: drag the header with the title.
+- Change pages: use the arrows at the bottom. The number between them shows the current page.
 
 ### Managing items with console commands
 
@@ -52,4 +52,4 @@ Changes take effect after you restart the game or reload the world.
 - Up to 50 items can be stored.
 - The window follows the game's HUD scale, and the **Window size** setting multiplies that.
 - The paper opacity setting changes only the frame and paper. Text and buttons stay fully visible.
-- The **L** key is also a debug shortcut in the game's developer tools. Choose another key in the settings if you need it.
+- The L key is also a debug shortcut in the game's developer tools. Choose another key in the settings if you need it.
