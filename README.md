@@ -49,6 +49,7 @@ Changes take effect after you restart the game or reload the world.
 ## Notes
 
 - Items are saved on your machine only.
+- Each world has its own list. The surface and caves of the same world share it. Regenerating a world starts a new, empty list.
 - Up to 50 items can be stored.
 - The window follows the game's HUD scale, and the **Window size** setting multiplies that.
 - The paper opacity setting changes only the frame and paper. Text and buttons stay fully visible.
