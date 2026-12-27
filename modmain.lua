@@ -40,13 +40,26 @@ local ROOT_X, ROOT_Y = 30, -200
 
 local items = {}
 local ui = { page = 0 }
+local save_name = nil         -- save file of the current world, set by load_items()
+
+-- One list per world. The master shard's session id is the same on the surface and in the caves.
+local function get_world_id()
+    local net = G.TheWorld and G.TheWorld.net
+    local shardstate = net and net.components.shardstate
+    local id = shardstate and shardstate:GetMasterSessionId()
+    if id == nil or id == "" then
+        id = G.TheNet:GetSessionIdentifier()
+    end
+    return id
+end
 
 local function save()
+    if not save_name then return end
     local rows = {}
     for _, it in ipairs(items) do
         table.insert(rows, (it.done and "1" or "0") .. "|" .. it.text)
     end
-    G.TheSim:SetPersistentString(SAVE_NAME, table.concat(rows, "\n"), false)
+    G.TheSim:SetPersistentString(save_name, table.concat(rows, "\n"), false)
 end
 
 local function page_count()
@@ -121,7 +134,10 @@ local function delete_item(n)
 end
 
 local function load_items()
-    G.TheSim:GetPersistentString(SAVE_NAME, function(success, str)
+    save_name = SAVE_NAME .. "_" .. tostring(get_world_id())
+    items = {}
+    ui.page = 0
+    G.TheSim:GetPersistentString(save_name, function(success, str)
         items = {}
         if success and str and #str > 0 then
             for line in string.gmatch(str, "[^\n]+") do
@@ -216,6 +232,8 @@ AddClassPostConstruct("widgets/controls", function(self)
     handle:SetTint(0, 0, 0, 0)
 
     local drag = nil
+    local input                 -- the TextEdit, created below
+    local start_typing = nil    -- frames left before the input field starts editing
     handle.OnMouseButton = function(_, button, down)
         if button ~= G.MOUSEBUTTON_LEFT then return false end
         if down then
@@ -230,6 +248,16 @@ AddClassPostConstruct("widgets/controls", function(self)
         return true
     end
     root.OnUpdate = function(_)
+        -- Start editing only after the mouse button is released. Otherwise the game
+        -- treats that release as a click outside the text box and ends editing at once.
+        if start_typing and not G.TheInput:IsControlPressed(G.CONTROL_PRIMARY) then
+            start_typing = start_typing - 1
+            if start_typing <= 0 then
+                start_typing = nil
+                input:SetEditing(true)
+                root:StopUpdating()
+            end
+        end
         if not drag then return end
         if not G.TheInput:IsControlPressed(G.CONTROL_PRIMARY) then
             drag = nil
@@ -248,14 +276,16 @@ AddClassPostConstruct("widgets/controls", function(self)
     title:SetPosition(PANEL_W / 2, -35)
 
     -- Input: a clickable frame with a TextEdit on top
-    local input
     make_button(content, FIELD_X + FIELD_W / 2, FIELD_Y, FIELD_W, FIELD_H,
         "images/frontend.xml", "textbox_solid_grey.tex", nil, function()
-            input:SetFocus()
-            input:SetEditing(true)
+            start_typing = 2
+            root:StartUpdating()
         end, 22)
 
     input = content:AddChild(TextEdit(G.BODYTEXTFONT, 22, ""))
+    -- Same mechanism as the chat box: while editing, all keys go to this field and
+    -- the character cannot move, attack or use other controls.
+    input:SetForceEdit(true)
     input:SetHAlign(G.ANCHOR_LEFT)
     input:SetRegionSize(FIELD_W - 20, 34)
     input:SetPosition(FIELD_X + 10 + (FIELD_W - 20) / 2, FIELD_Y)
